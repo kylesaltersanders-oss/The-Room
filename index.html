@@ -1,6 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Room Lab · Original 3D Model</title><style>
 *{box-sizing:border-box}body{margin:0;background:#0a1c27;color:#e3ecee;font:16px/1.5 system-ui}main{max-width:1500px;margin:auto;padding:clamp(12px,3vw,36px)}h1,h2,h3,p{margin:.4em 0}h1{font-size:clamp(28px,4vw,46px);letter-spacing:-.045em}.eyebrow{color:#75d8d0;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:12px}.muted{color:#a4bbc3}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,320px);gap:12px}.panel{background:#102633;border:1px solid #294553;border-radius:14px;overflow:hidden}.pad{padding:18px}button,select,input{font:inherit;color:inherit;background:#173847;border:1px solid #365867;border-radius:8px;padding:8px 12px;min-height:42px}button{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:#75d8d0;background:#254a58}button:disabled{opacity:.45;cursor:default}.bar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.stage{position:relative;height:clamp(340px,55vh,650px);background:#102c39}#scene{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#objectPins{position:absolute;inset:0;pointer-events:none}.pin{position:absolute;pointer-events:auto;border:2px solid #96bfc5;background:#0a202dcc;width:26px;height:26px;min-height:26px;border-radius:50%;padding:0;transform:translate(-50%,-50%);z-index:2}.pin:before{content:'';display:block;margin:auto;width:6px;height:6px;border-radius:50%;background:#aac6ca}.pin.selected{border-color:#ffad76;background:#43332c;z-index:5}.pin-label{display:none;position:absolute;bottom:30px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#071e2bec;border:1px solid #294553;border-radius:5px;padding:3px 7px;font-size:13px;pointer-events:none}.pin:hover .pin-label,.pin:focus-visible .pin-label,.pin.selected .pin-label{display:block}.loading{position:absolute;inset:0;display:grid;place-items:center;background:#102c39}.field{display:grid;gap:4px;margin:12px 0}.field select{width:100%}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}th,td{border-bottom:1px solid #294553;padding:10px;text-align:left}td input{width:190px;font-size:13px}td button{font-size:14px}.step{color:#ffad76;font-weight:650}audio{max-width:100%}[hidden]{display:none!important}@media(max-width:800px){.layout{grid-template-columns:1fr}.stage{height:400px;max-height:60vh}.pad{padding:12px}}
-.position-photo{margin:6px 0 0}.position-photo button{display:block;width:100%;padding:0;overflow:hidden;background:#0a1c27}.position-photo img{display:block;width:100%;max-height:300px;object-fit:contain}.position-photo figcaption{color:#a4bbc3;font-size:13px;margin-top:6px}dialog{background:#102633;color:#e3ecee;border:1px solid #365867;border-radius:12px;width:min(92vw,800px);max-height:92vh;padding:12px}dialog::backdrop{background:#000b}dialog img{display:block;width:100%;max-height:72vh;object-fit:contain}dialog .bar{justify-content:space-between}.phone-section{margin:18px 0;padding:14px;border:1px solid #365867;border-radius:10px;background:#0e2632}.phone-section h2{margin-top:0}.phone-section .bar button{flex:1 1 auto}.phone-section .field{margin:8px 0}#phoneStatus{font-size:14px}.pov-active #objectPins{visibility:hidden}</style></head><body><main><header><div class="eyebrow">Interactive object showcase</div><h1>Room Lab</h1><p class="muted">Original 3D room geometry · interactive viewpoints · object demonstrations</p></header><div class="layout"><section class="panel"><div class="pad"><h2 id="viewTitle">Room overview</h2><div class="bar" id="views"></div><div class="bar"><button id="tour">Guided flythrough</button><button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button><button id="reset">Reset</button></div></div><div class="stage"><canvas id="scene" aria-label="Interactive 3D room" tabindex="0"></canvas><div id="objectPins"></div><div id="sceneLoading" class="loading">Loading the original 3D mesh…</div></div><div class="pad muted">Drag to orbit · Pinch or scroll to zoom · Tap a marker to inspect</div></section><aside class="panel pad"><div class="eyebrow">Object inspector</div><h2 id="selected">Select an object</h2><div class="bar" id="objects"></div><div class="field"><label for="stool">Stool position</label><select id="stool"><option value="1">1 · Folded in wardrobe</option><option value="2">2 · Folded beside bathroom doorway</option><option value="3">3 · Open near shower entrance</option><option value="4">4 · Open in shower corner</option></select><button id="stoolAnim">Play stool sequence</button><button id="jumpBoard">Open stool soundboard</button><figure class="position-photo"><button type="button" id="enlargeStoolPhoto" aria-label="Enlarge reference photograph"><img id="stoolPhoto" src="assets/stool/stool-1.jpg" alt="Original photograph of stool folded in wardrobe"></button><figcaption id="stoolPhotoCaption">Original reference · Position 1 · Folded in wardrobe</figcaption></figure></div><div class="field"><label for="caddy">Caddy position</label><select id="caddy"><option value="1">1 · Shower corner</option><option value="2">2 · Rear wall</option></select><button id="caddyAnim">Play caddy sequence</button><label><input id="showCaddy" type="checkbox" checked> Show caddy</label></div><section class="phone-section" id="phoneSection" aria-labelledby="phoneTitle">
+.position-photo{margin:6px 0 0}.position-photo button{display:block;width:100%;padding:0;overflow:hidden;background:#0a1c27}.position-photo img{display:block;width:100%;max-height:300px;object-fit:contain}.position-photo figcaption{color:#a4bbc3;font-size:13px;margin-top:6px}dialog{background:#102633;color:#e3ecee;border:1px solid #365867;border-radius:12px;width:min(92vw,800px);max-height:92vh;padding:12px}dialog::backdrop{background:#000b}dialog img{display:block;width:100%;max-height:72vh;object-fit:contain}dialog .bar{justify-content:space-between}.phone-section{margin:18px 0;padding:14px;border:1px solid #365867;border-radius:10px;background:#0e2632}.phone-section h2{margin-top:0}.phone-section .bar button{flex:1 1 auto}.phone-section .field{margin:8px 0}#phoneStatus{font-size:14px}.pov-active #objectPins{visibility:hidden}.view-caption{position:absolute;z-index:6;left:14px;bottom:14px;max-width:min(410px,calc(100% - 28px));padding:10px 14px;background:#0a1c27ee;border:1px solid #527786;border-radius:9px;color:#f1f6f8;box-shadow:0 4px 18px #0005;pointer-events:none}.view-caption strong{display:block;font-size:clamp(16px,2vw,21px);line-height:1.25}.view-caption p{margin:4px 0 0;line-height:1.35;font-size:14px}.view-caption .view-caption-progress{margin:0 0 4px;color:#8ee3dc;font-size:12px;font-weight:700}.loading{z-index:7}@media(max-width:480px){.view-caption{left:8px;bottom:8px;max-width:calc(100% - 16px);padding:8px 10px}}</style></head><body><main><header><div class="eyebrow">Interactive object showcase</div><h1>Room Lab</h1><p class="muted">Original 3D room geometry · interactive viewpoints · object demonstrations</p></header><div class="layout"><section class="panel"><div class="pad"><h2 id="viewTitle">Room overview</h2><div class="bar" id="views"></div><div class="bar"><button id="tour">Guided flythrough</button><button id="zoomIn">Zoom +</button><button id="zoomOut">Zoom −</button><button id="reset">Reset</button></div></div><div class="stage"><canvas id="scene" aria-label="Interactive 3D room" tabindex="0"></canvas><div id="objectPins"></div>
+<aside class="view-caption" aria-label="Current model view" aria-live="polite">
+  <p class="view-caption-progress" id="viewCaptionProgress" hidden></p>
+  <strong id="viewCaptionTitle">Overview</strong>
+  <p id="viewCaptionDescription">The bedroom, wardrobe and en-suite shown together.</p>
+</aside>
+<div id="sceneLoading" class="loading">Loading the original 3D mesh…</div></div><div class="pad muted">Drag to orbit · Pinch or scroll to zoom · Tap a marker to inspect</div></section><aside class="panel pad"><div class="eyebrow">Object inspector</div><h2 id="selected">Select an object</h2><div class="bar" id="objects"></div><div class="field"><label for="stool">Stool position</label><select id="stool"><option value="1">1 · Folded in wardrobe</option><option value="2">2 · Folded beside bathroom doorway</option><option value="3">3 · Open near shower entrance</option><option value="4">4 · Open in shower corner</option></select><button id="stoolAnim">Play stool sequence</button><button id="jumpBoard">Open stool soundboard</button><figure class="position-photo"><button type="button" id="enlargeStoolPhoto" aria-label="Enlarge reference photograph"><img id="stoolPhoto" src="assets/stool/stool-1.jpg" alt="Original photograph of stool folded in wardrobe"></button><figcaption id="stoolPhotoCaption">Original reference · Position 1 · Folded in wardrobe</figcaption></figure></div><div class="field"><label for="caddy">Caddy position</label><select id="caddy"><option value="1">1 · Shower corner</option><option value="2">2 · Rear wall</option></select><button id="caddyAnim">Play caddy sequence</button><label><input id="showCaddy" type="checkbox" checked> Show caddy</label></div><section class="phone-section" id="phoneSection" aria-labelledby="phoneTitle">
   <h2 id="phoneTitle" tabindex="-1">iPhone</h2>
   <div class="field"><label for="phone">Placement</label>
     <select id="phone">
@@ -24,10 +30,45 @@ import {RoomScene} from './scene.js';import {OBJECTS} from './core.mjs';
 const $=id=>document.getElementById(id),button=(host,label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;host.append(b);return b};
 const labels={overview:'Overview',bathroom:'Bathroom',plan:'Floor plan',room_entrance:'Bedroom entrance',doorway:'En-suite entrance',wardrobe:'Wardrobe',bed:'Bed & headboard',camera_detail:'Camera',wardrobe_basket:'Washing basket',drawer_catch:'Wardrobe drawers',shower_fixtures:'Shower fixtures'};
 const objectViews={ring:'camera_detail',stool:'stool_storage',caddy:'caddy',basket:'wardrobe_basket',iphone:'iphone',toilet:'toilet_detail',sink:'sink',screen:'screen',shower:'shower_fixtures',door:'doorway',bed:'bed',nightstand:'nightstand',wardrobe:'wardrobe',dolls:'ring',usb:'usb_detail'};
-let seq=0,scene;function select(id){const o=OBJECTS.find(o=>o.id===id);if(!o)return;if(id==='iphone'){showPhoneView('placement');$('phoneTitle').focus({preventScroll:true});$('phoneSection').scrollIntoView({block:'nearest'});return;}$('selected').textContent=o.name;scene.setState(id,null,{});const view=id==='stool'?scene.data.stool_positions[scene.stoolPosition].view:objectViews[id];if(view)setView(view);if(id==='stool')$('jumpBoard').hidden=false}
-function setView(id, animate = true, title) {
+const viewDescriptions = {
+  overview: 'The bedroom, wardrobe and en-suite shown together.',
+  room_entrance: 'Looking into the bedroom from its entrance, with the bed ahead and the en-suite off to the side.',
+  bed: 'The bed and headboard, with the Ring camera and nesting dolls along the top.',
+  camera_detail: 'A close-up of the Ring camera between the nesting dolls on the headboard.',
+  wardrobe: 'The wardrobe and its sliding doors at the side of the bedroom.',
+  wardrobe_basket: 'Inside the wardrobe, the washing basket rests on its side beside the folded stool.',
+  doorway: 'Looking into the en-suite toward the mirror. The shower is on the right.',
+  bathroom: 'The en-suite layout, showing the sink, toilet and glass shower enclosure.',
+  shower_fixtures: 'Inside the shower, the handheld shower head faces across toward the caddy corner.',
+  plan: 'An overhead view of the bedroom and en-suite layout.',
+  drawer_catch: 'A close look at the right-hand drawers and the edge of the sliding wardrobe door.',
+  stool_storage: 'The stool folded flat inside the wardrobe, beside the washing basket.',
+  stool_doorway: 'The folded stool leaning against the tiled wall on the shower side of the doorway.',
+  stool_front: 'The open stool near the shower entrance, forward of the rear wall.',
+  stool_corner: 'The open stool in the rear shower corner beside the two tiled walls.',
+  caddy: 'The two-tier caddy against the tiled shower wall.',
+  toilet_detail: 'The toilet and its closed lid, one of the modelled phone placements.',
+  sink: 'The basin, vanity, tap and mirror on the fixture wall.',
+  screen: 'The fixed glass panel between the shower and the rest of the en-suite.',
+  nightstand: 'The bedside table near the en-suite entrance.',
+  ring: 'The nesting dolls arranged around the Ring camera on the headboard.',
+  usb_detail: 'The wall plate and the modelled USB cable route to the Ring camera.'
+};
+const guidedStops = ['overview','room_entrance','bed','camera_detail','wardrobe','wardrobe_basket','doorway','bathroom','shower_fixtures','overview'];
+let seq = 0, scene, tourStop = 0;
+function select(id){const o=OBJECTS.find(o=>o.id===id);if(!o)return;if(id==='iphone'){showPhoneView('placement');$('phoneTitle').focus({preventScroll:true});$('phoneSection').scrollIntoView({block:'nearest'});return;}$('selected').textContent=o.name;scene.setState(id,null,{});const view=id==='stool'?scene.data.stool_positions[scene.stoolPosition].view:objectViews[id];if(view)setView(view,true,o.name);if(id==='stool')$('jumpBoard').hidden=false}
+function setViewCaption(title, description) {
+  $('viewCaptionTitle').textContent = title;
+  $('viewCaptionDescription').textContent = description;
+  $('viewCaptionDescription').hidden = !description;
+}
+function setView(id, animate = true, title, description) {
   scene.setView(id, animate);
-  $('viewTitle').textContent = title || labels[id] || id.replaceAll('_', ' ');
+  const viewTitle = title || labels[id] || id.replaceAll('_', ' ');
+  $('viewTitle').textContent = viewTitle;
+  setViewCaption(viewTitle, description || viewDescriptions[id] || '');
+  $('viewCaptionProgress').hidden = !tourStop;
+  $('viewCaptionProgress').textContent = tourStop ? 'Guided flythrough · ' + tourStop + ' / ' + guidedStops.length : '';
   for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.view === id);
   const mode = id === 'phone_pov' ? 'camera' : id === 'stool_pov' ? 'stool' : id === 'phone_placement' ? 'placement' : '';
   $('scene').parentElement.classList.toggle('pov-active', mode === 'camera' || mode === 'stool');
@@ -47,8 +88,27 @@ function chooseCaddy(n) {
   select('caddy');
 }
 function chooseRing(state){scene.setRingPosition(state);select('ring');$('step').textContent='Camera · '+state}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));async function run(steps){const token=++seq;for(const [label,action] of steps){if(token!==seq)return;action();$('step').textContent=label;await wait(1800)}if(token===seq)$('step').textContent='Sequence complete'}
-function stop(){seq++}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));async function run(steps){stop();const token=seq;for(const [label,action] of steps){if(token!==seq)return;action();$('step').textContent=label;await wait(1800)}if(token===seq)$('step').textContent='Sequence complete'}
+function stop() {
+  seq++;
+  tourStop = 0;
+  $('viewCaptionProgress').hidden = true;
+  $('tour').textContent = 'Guided flythrough';
+}
+async function playGuidedFlythrough() {
+  if (tourStop) { stop(); return; }
+  stop();
+  const token = seq;
+  $('tour').textContent = 'Stop flythrough';
+  $('scene').parentElement.scrollIntoView({block:'nearest'});
+  for (const [index, id] of guidedStops.entries()) {
+    if (token !== seq) return;
+    tourStop = index + 1;
+    setView(id);
+    await wait(4200);
+  }
+  if (token === seq) stop();
+}
 const phonePositions = {
   1: {name: 'Toilet edge', center: [4.4,-.45,.595], inspect: 'iphone'},
   2: {name: 'Sink edge', center: [4.58,-1.03,.975], inspect: 'sink'},
@@ -121,7 +181,12 @@ function showPhoneView(mode) {
   const title = number + ' · ' + placement.name;
   $('selected').textContent = 'iPhone · ' + title;
   const setting = {placement:['phone_placement','iPhone placement'],camera:['phone_pov','iPhone camera view'],stool:['stool_pov','Seated stool view']}[mode];
-  setView(setting[0], mode === 'placement', setting[1] + ' · ' + title);
+  const phoneDescriptions = {
+    placement: 'The phone is positioned at ' + placement.name.toLowerCase() + '.',
+    camera: 'From the iPhone lens toward Stool Position ' + stool + '.',
+    stool: 'From seated eye level at Stool Position ' + stool + ' toward the iPhone.'
+  };
+  setView(setting[0], mode === 'placement', setting[1] + ' · ' + title, phoneDescriptions[mode]);
   $('phoneStatus').textContent = mode === 'placement'
     ? 'Model placement · ' + title
     : 'Reconstructed view · Stool ' + stool + ' · Approximate angle and field of view.';
@@ -140,7 +205,7 @@ $('phoneCamera').onclick = () => showPhoneView('camera');
 $('stoolEyes').onclick = () => showPhoneView('stool');
 $('povStool').onchange = () => {
   if (cameraPresets.has(scene.viewId)) $('phone').onchange();
-};$('showCaddy').onchange=()=>{$('showCaddy').checked ||= $('phone').value === '4';scene.setCaddyVisible($('showCaddy').checked)};$('wardrobe').onchange=()=>scene.setWardrobeInterior($('wardrobe').checked);$('upright').onclick=()=>{stop();chooseRing('upright')};$('fallen').onclick=()=>{stop();chooseRing('fallen')};$('ringAnim').onclick=()=>run([['Upright camera',()=>chooseRing('upright')],['Fallen camera',()=>chooseRing('fallen')]]);$('stoolAnim').onclick=()=>run([['Folded in wardrobe',()=>chooseStool(1)],['Folded beside doorway',()=>chooseStool(2)],['Open near shower entrance',()=>chooseStool(3)],['Open in shower corner',()=>chooseStool(4)]]);$('caddyAnim').onclick=()=>{if($('phone').value==='4'){$('step').textContent='Move the iPhone to another placement before playing the caddy sequence.';return}run([['Caddy in corner',()=>chooseCaddy(1)],['Caddy moved along rear wall',()=>chooseCaddy(2)]])};$('tour').onclick=()=>run(['overview','room_entrance','bed','camera_detail','wardrobe','wardrobe_basket','doorway','bathroom','shower_fixtures','overview'].map(id=>[labels[id],()=>setView(id)]));$('zoomIn').onclick=()=>scene.zoom(.8);$('zoomOut').onclick=()=>scene.zoom(1.25);$('reset').onclick=()=>{stop();scene.resetLayout();$('stool').value=1;showStoolPhoto(1);$('caddy').value=1;$('phone').value=1;$('showCaddy').checked=true;$('wardrobe').checked=false;$('povStool').value=3;showPhoneView('placement');scene.setState(null,null,{});setView('overview');$('step').textContent='Reset complete'};setView('overview',false)}catch(e){$('sceneLoading').textContent='Model unavailable: '+e.message}
+};$('showCaddy').onchange=()=>{$('showCaddy').checked ||= $('phone').value === '4';scene.setCaddyVisible($('showCaddy').checked)};$('wardrobe').onchange=()=>scene.setWardrobeInterior($('wardrobe').checked);$('upright').onclick=()=>{stop();chooseRing('upright')};$('fallen').onclick=()=>{stop();chooseRing('fallen')};$('ringAnim').onclick=()=>run([['Upright camera',()=>chooseRing('upright')],['Fallen camera',()=>chooseRing('fallen')]]);$('stoolAnim').onclick=()=>run([['Folded in wardrobe',()=>chooseStool(1)],['Folded beside doorway',()=>chooseStool(2)],['Open near shower entrance',()=>chooseStool(3)],['Open in shower corner',()=>chooseStool(4)]]);$('caddyAnim').onclick=()=>{if($('phone').value==='4'){$('step').textContent='Move the iPhone to another placement before playing the caddy sequence.';return}run([['Caddy in corner',()=>chooseCaddy(1)],['Caddy moved along rear wall',()=>chooseCaddy(2)]])};$('tour').onclick=playGuidedFlythrough;$('zoomIn').onclick=()=>scene.zoom(.8);$('zoomOut').onclick=()=>scene.zoom(1.25);$('reset').onclick=()=>{stop();scene.resetLayout();$('stool').value=1;showStoolPhoto(1);$('caddy').value=1;$('phone').value=1;$('showCaddy').checked=true;$('wardrobe').checked=false;$('povStool').value=3;showPhoneView('placement');scene.setState(null,null,{});setView('overview');$('step').textContent='Reset complete'};setView('overview',false)}catch(e){$('sceneLoading').textContent='Model unavailable: '+e.message}
 $('jumpBoard').onclick=()=>$('soundboard').scrollIntoView({behavior:'smooth'});showStoolPhoto(1);$('enlargeStoolPhoto').onclick=()=>{$('photoDialog').showModal()};$('closePhoto').onclick=()=>$('photoDialog').close();
 let playing=null;const variants=[['Take A · Two deployments',['Pick up stool','Deploy stool','Move caddy','Pick up stool again','Deploy stool again']],['Take B · Caddy before deployment',['Pick up stool','Move caddy while folded','Deploy stool']]];
 for(const [title,actions]of variants){const h=document.createElement('h3');h.textContent=title;$('boards').append(h);const wrap=document.createElement('div');wrap.className='scroll';$('boards').append(wrap);const table=document.createElement('table');wrap.append(table);const header=table.createTHead().insertRow();for(const label of ['Action','Reference','Wet','Dry']){const th=document.createElement('th');th.textContent=label;header.append(th)}const body=table.createTBody();for(const action of actions){const row=body.insertRow();const th=document.createElement('th');th.scope='row';th.textContent=action;row.append(th);for(const condition of ['Reference','Wet','Dry']){const cell=row.insertCell();const input=document.createElement('input');input.type='file';input.accept='audio/*';input.setAttribute('aria-label',title+' '+action+' '+condition);cell.append(input);let url=null;const play=button(cell,'Play',()=>{if(playing)playing.pause();playing=new Audio(url);playing.play().catch(e=>$('audioStatus').textContent=e.message);$('audioStatus').textContent=action+' · '+condition});play.disabled=true;input.onchange=()=>{if(url)URL.revokeObjectURL(url);url=input.files[0]?URL.createObjectURL(input.files[0]):null;play.disabled=!url}}}}
