@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare recorded sounds, mark matching clips and export audio using files opened directly in your browser.">
+<title>Sound Comparison Cutting Board</title>
+<style>
+  :root { color-scheme:dark; background:#111918; color:#ecf4ef; font:16px/1.5 system-ui,sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; }
+  main { max-width:1120px; margin:auto; padding:clamp(14px,4vw,36px); }
+  h1 { margin:0 0 6px; font-size:clamp(1.65rem,4vw,2.65rem); letter-spacing:-.04em; }
+  h2 { font-size:1.1rem; margin:0 0 10px; }
+  p { margin:6px 0; }
+  .muted, label, #status { color:#bed0c7; font-size:.9rem; }
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; margin-top:15px; }
+  .card, details { border:1px solid #38504a; background:#192424; padding:14px; border-radius:12px; }
+  .panel { margin-top:13px; }
+  video { display:block; width:100%; aspect-ratio:16/9; background:#0a1110; border-radius:7px; margin:11px 0; }
+  input,select,button { min-height:41px; border:1px solid #59736b; border-radius:7px; background:#23332f; color:inherit; font:inherit; padding:6px 9px; }
+  input[type=file] { width:100%; }
+  input[type=file]::file-selector-button { color:#152119; border:0; border-radius:4px; padding:4px 8px; background:#cbe68f; margin-right:8px; }
+  label { display:block; }
+  label:not(.file) input { width:100%; display:block; }
+  button,summary { cursor:pointer; }
+  button:disabled { cursor:default; opacity:.46; }
+  button.primary { background:#cbe68f; color:#152119; border-color:#cbe68f; font-weight:650; }
+  .actions,.marks { display:flex; flex-wrap:wrap; gap:8px; align-items:end; }
+  .marks > * { flex:1 1 120px; }
+  .actions { margin-top:9px; }
+  .photos { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+  .photos img { width:86px; height:69px; object-fit:contain; background:#0a1110; border-radius:5px; }
+  .clock { font-variant-numeric:tabular-nums; }
+  #status { min-height:1.4em; }
+  :focus-visible { outline:2px solid #d7ed9e; outline-offset:2px; }
+  @media (max-width:710px) { .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sound Comparison Cutting Board</h1>
+  <p class="muted">Open two recordings, mark corresponding sounds, and save each comparison.</p>
+  <div class="grid">
+    <section class="card" data-side="original">
+      <h2>Original recording</h2>
+      <label class="file">Open a file <input type="file" accept="video/*,audio/*,.mov,.mp4,.wav,.m4a" class="source"></label>
+      <p class="muted filename"></p>
+      <video controls playsinline preload="metadata" aria-label="Original recording"></video>
+      <p class="clock">00:00.00</p>
+      <div class="marks">
+        <label>In <input class="in" placeholder="mm:ss.xx" inputmode="decimal"></label>
+        <label>Out <input class="out" placeholder="mm:ss.xx" inputmode="decimal"></label>
+      </div>
+      <div class="actions">
+        <button class="mark-in" type="button">Mark in</button><button class="mark-out" type="button">Mark out</button>
+        <button class="preview" type="button">Preview cut</button><button class="wav" type="button">Download WAV</button>
+      </div>
+    </section>
+    <section class="card" data-side="recreation">
+      <h2>Recreation recording</h2>
+      <label class="file">Open a file <input type="file" accept="video/*,audio/*,.mov,.mp4,.wav,.m4a" class="source"></label>
+      <p class="muted filename"></p>
+      <video controls playsinline preload="metadata" aria-label="Recreation recording"></video>
+      <p class="clock">00:00.00</p>
+      <div class="marks">
+        <label>In <input class="in" placeholder="mm:ss.xx" inputmode="decimal"></label>
+        <label>Out <input class="out" placeholder="mm:ss.xx" inputmode="decimal"></label>
+      </div>
+      <div class="actions">
+        <button class="mark-in" type="button">Mark in</button><button class="mark-out" type="button">Mark out</button>
+        <button class="preview" type="button">Preview cut</button><button class="wav" type="button">Download WAV</button>
+      </div>
+    </section>
+  </div>
+  <section class="card panel">
+    <h2>Comparisons</h2>
+    <div class="marks">
+      <label>Saved comparison <select id="saved"><option value="">New comparison</option></select></label>
+      <label>Comparison name <input id="name" autocomplete="off" placeholder="e.g. Drawer opening"></label>
+    </div>
+    <label class="file">Reference photos <input id="photos" type="file" accept="image/*" multiple></label>
+    <div class="photos" id="photo-list"></div>
+    <div class="actions"><button id="save" class="primary" type="button">Save comparison</button><button id="csv" type="button">Download cut log (CSV)</button></div>
+    <p id="status" role="status">Choose recordings above to begin.</p>
+  </section>
+  <details id="drive" class="panel">
+    <summary>Import from Google Drive</summary>
+    <p class="muted">Requires internet and Google Picker credentials for this page’s origin. Files you select are opened in your browser.</p>
+    <div class="marks">
+      <label>OAuth web client ID <input id="client" autocomplete="off"></label>
+      <label>Picker browser API key <input id="key" type="password" autocomplete="off"></label>
+      <label>Google Cloud project number <input id="project" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <div class="actions">
+      <button type="button" data-drive-side="original" disabled>Choose original from Drive</button>
+      <button type="button" data-drive-side="recreation" disabled>Choose recreation from Drive</button>
+    </div>
+    <p class="muted" id="drive-status" role="status"></p>
+  </details>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const status = message => { el('status').textContent = message; };
+const sides = Object.fromEntries([...document.querySelectorAll('[data-side]')].map(card => [
+  card.dataset.side,{card,video:card.querySelector('video'),start:card.querySelector('.in'),end:card.querySelector('.out')}
+]));
+const storageKey = 'sound-comparison-cuts-v1';
+let rows = [];
+try { rows = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch {}
+if (!Array.isArray(rows)) rows = [];
+let photos = [];
+const clock = t => {
+  const n = Math.round(Math.max(0,Number.isFinite(t) ? t : 0)*100);
+  return String(Math.floor(n/6000)).padStart(2,'0')+':'+(n%6000/100).toFixed(2).padStart(5,'0');
+};
+function seconds(value) {
+  const text = value.trim();
+  if (/^\d+(?:\.\d+)?$/.test(text)) return Number(text);
+  const parts = text.match(/^(\d+):([0-5]?\d(?:\.\d+)?)$/);
+  return parts ? Number(parts[1])*60+Number(parts[2]) : NaN;
+}
+function cut(side) {
+  const start = seconds(side.start.value), end = seconds(side.end.value);
+  return Number.isFinite(start)&&end>start&&end<=side.video.duration+.005 ? {start,end} : null;
+}
+function openFile(side,file) {
+  side.video.pause();
+  const previous = side.url;
+  side.file = file;
+  side.audio = null;
+  side.previewEnd = null;
+  side.start.value = side.end.value = '';
+  side.url = URL.createObjectURL(file);
+  side.video.src = side.url;
+  if (previous) URL.revokeObjectURL(previous);
+  side.card.querySelector('.filename').textContent = file.name;
+}
+for (const side of Object.values(sides)) {
+  side.card.querySelector('.source').onchange = event => { if (event.target.files[0]) openFile(side,event.target.files[0]); };
+  const tick = () => {
+    side.card.querySelector('.clock').textContent = clock(side.video.currentTime);
+    if (side.previewEnd != null && side.video.currentTime >= side.previewEnd) {
+      side.video.pause();
+      side.previewEnd = null;
+    }
+  };
+  side.video.ontimeupdate = tick;
+  side.video.onerror = () => status('This browser could not open the recording. Try an MP4 with H.264 video or a WAV file.');
+  side.video.onplay = () => {
+    for (const other of Object.values(sides)) if (other !== side) { other.video.pause(); other.previewEnd = null; }
+    if (typeof side.video.requestVideoFrameCallback === 'function') {
+      const frame = () => { tick(); if (!side.video.paused) side.video.requestVideoFrameCallback(frame); };
+      side.video.requestVideoFrameCallback(frame);
+    }
+  };
+  side.card.querySelector('.mark-in').onclick = () => { if (side.file) side.start.value = clock(side.video.currentTime); };
+  side.card.querySelector('.mark-out').onclick = () => { if (side.file) side.end.value = clock(side.video.currentTime); };
+  side.card.querySelector('.preview').onclick = async () => {
+    const range = cut(side);
+    if (!range) return status('Set valid in and out points within the recording.');
+    side.previewEnd = range.end;
+    side.video.currentTime = range.start;
+    try { await side.video.play(); } catch { status('Playback could not start. Check that the recording is open.'); }
+  };
+  side.card.querySelector('.wav').onclick = () => exportAudio(side);
+}
+function download(data,name) {
+  const url = URL.createObjectURL(data), link = document.createElement('a');
+  link.href=url; link.download=name; link.click();
+  setTimeout(() => URL.revokeObjectURL(url),10000);
+}
+async function exportAudio(side) {
+  const range = cut(side), file = side.file;
+  if (!file || !range) return status('Set valid in and out points before exporting.');
+  status('Preparing WAV…');
+  try {
+    const audio = side.audio || await new OfflineAudioContext(1,1,48000).decodeAudioData(await file.arrayBuffer());
+    if (file === side.file) side.audio = audio;
+    const start = Math.round(range.start*audio.sampleRate);
+    const end = Math.round(range.end*audio.sampleRate);
+    const count = Math.min(audio.length,end)-start, channels = audio.numberOfChannels;
+    if (count <= 0) return status('There is no audio in that range.');
+    const size = count*channels*2, data = new DataView(new ArrayBuffer(44+size));
+    const tag = (offset,text) => [...text].forEach((char,i)=>data.setUint8(offset+i,char.charCodeAt(0)));
+    tag(0,'RIFF'); data.setUint32(4,36+size,true); tag(8,'WAVE'); tag(12,'fmt ');
+    data.setUint32(16,16,true); data.setUint16(20,1,true); data.setUint16(22,channels,true);
+    data.setUint32(24,audio.sampleRate,true); data.setUint32(28,audio.sampleRate*channels*2,true);
+    data.setUint16(32,channels*2,true); data.setUint16(34,16,true); tag(36,'data'); data.setUint32(40,size,true);
+    for (let channel=0;channel<channels;channel++) {
+      const samples=audio.getChannelData(channel);
+      for (let i=0;i<count;i++) {
+        const value=Math.max(-1,Math.min(1,samples[start+i]));
+        data.setInt16(44+2*(i*channels+channel),Math.round(value*(value<0?32768:32767)),true);
+      }
+    }
+    const name=(el('name').value.trim()||file.name.replace(/\.[^.]+$/,'')).replace(/[^\p{L}\p{N}._ -]/gu,'-');
+    download(new Blob([data],{type:'audio/wav'}),name+'.wav'); status('WAV exported.');
+  } catch { status('This browser could not decode the audio. Opening a WAV copy enables audio export.'); }
+}
+function showPhotos(files) {
+  for(const photo of photos) URL.revokeObjectURL(photo.url);
+  photos = files.map(file=>({name:file.name,url:URL.createObjectURL(file)}));
+  el('photo-list').replaceChildren(...photos.map(photo=>{
+    const img=document.createElement('img'); img.src=photo.url; img.alt=photo.name; return img;
+  }));
+}
+el('photos').onchange = event => showPhotos([...event.target.files]);
+function renderRows(active='') {
+  const select=el('saved');
+  select.replaceChildren(new Option('New comparison',''),...rows.map(row=>new Option(row.name,row.id)));
+  select.value=active;
+}
+el('saved').onchange = () => {
+  const row=rows.find(item=>item.id===el('saved').value);
+  el('name').value=row?.name||'';
+  for(const [key,side] of Object.entries(sides)) {
+    const range=row?.[key];
+    side.start.value=range?clock(range.start):'';
+    side.end.value=range?clock(range.end):'';
+  }
+  if (row) {
+    const needsFiles=Object.entries(sides).some(([key,side])=>row[key]&&row[key].file!==side.file?.name);
+    status(needsFiles?'Reopen the recordings named in the log to preview this comparison.':row.photos?.length?'Linked photo names: '+row.photos.join(', '):'Comparison loaded.');
+  }
+};
+el('save').onclick = () => {
+  const name=el('name').value.trim();
+  const original=cut(sides.original), recreation=cut(sides.recreation);
+  if (!name || !original || !recreation) return status('Name the comparison and mark a valid range on both recordings.');
+  const id=el('saved').value||Date.now().toString();
+  const existing=rows.find(row=>row.id===id);
+  const row={id,name,original:{...original,file:sides.original.file.name},recreation:{...recreation,file:sides.recreation.file.name},photos:photos.length?photos.map(p=>p.name):existing?.photos||[]};
+  rows=existing?rows.map(item=>item.id===id?row:item):[...rows,row];
+  try { localStorage.setItem(storageKey,JSON.stringify(rows)); status('Comparison saved in this browser.'); }
+  catch { status('Comparison saved for this session. Download the cut log to keep it.'); }
+  renderRows(id);
+};
+el('csv').onclick = () => {
+  const lines=[['Comparison','Original file','Original in','Original out','Recreation file','Recreation in','Recreation out','Photo names'],...rows.map(row=>[row.name,row.original.file,clock(row.original.start),clock(row.original.end),row.recreation.file,clock(row.recreation.start),clock(row.recreation.end),row.photos.join(' | ')])];
+  const csv=lines.map(row=>row.map(cell=>'"'+String(cell).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  download(new Blob([csv],{type:'text/csv'}),'Sound-Comparison-Cut-Log.csv');
+};
+renderRows();
+const drive = el('drive'), driveStatus = el('drive-status');
+const driveButtons = [...document.querySelectorAll('[data-drive-side]')];
+let googleReady = false, loadingGoogle = false;
+function loadScript(src) {
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=src; script.onload=resolve;
+    script.onerror=()=>{ script.remove(); reject(new Error('Could not load Google sign-in or Picker.')); };
+    document.head.append(script);
+  });
+}
+drive.ontoggle = async () => {
+  if (!drive.open||googleReady||loadingGoogle) return;
+  if (location.protocol !== 'https:') {
+    driveStatus.textContent='Drive import is available from the HTTPS public page. You can open local copies here.';
+    return;
+  }
+  loadingGoogle=true;
+  driveStatus.textContent='Loading Google Picker…';
+  try {
+    await Promise.all([
+      window.google?.accounts?.oauth2 ? Promise.resolve() : loadScript('https://accounts.google.com/gsi/client'),
+      window.gapi ? Promise.resolve() : loadScript('https://apis.google.com/js/api.js')
+    ]);
+    await new Promise((resolve,reject)=>gapi.load('picker',{callback:resolve,onerror:reject,timeout:10000,ontimeout:reject}));
+    googleReady=true;
+    driveButtons.forEach(button=>{ button.disabled=false; });
+    driveStatus.textContent='Authorized JavaScript origin: '+location.origin;
+  } catch { driveStatus.textContent='Google Picker could not load. Reopen this section to retry, or open a local file.'; }
+  finally { loadingGoogle=false; }
+};
+for (const button of driveButtons) {
+  button.onclick = () => {
+    const client=el('client').value.trim(), key=el('key').value.trim(), project=el('project').value.trim();
+    if (!client.endsWith('.apps.googleusercontent.com') || !key || !/^\d+$/.test(project)) {
+      driveStatus.textContent='Enter the web client ID, browser key, and numeric project number from one Google Cloud project.';
+      return;
+    }
+    try {
+      const tokenClient=google.accounts.oauth2.initTokenClient({
+        client_id:client,
+        scope:'https://www.googleapis.com/auth/drive.file',
+        error_callback:()=>{ driveStatus.textContent='Google sign-in did not finish. Check the popup and the authorized origin.'; },
+        callback:token=>{
+          if (!token.access_token) {
+            driveStatus.textContent='Google did not grant access. Check the OAuth app settings and test-user list.';
+            return;
+          }
+          const picker=google.picker;
+          const view=new picker.DocsView(picker.ViewId.DOCS_VIDEOS);
+          new picker.PickerBuilder().addView(view).setDeveloperKey(key).setAppId(project)
+            .setOrigin(location.origin).setOAuthToken(token.access_token)
+            .setCallback(async result=>{
+              if (result.action!==picker.Action.PICKED) return;
+              const doc=result.docs[0];
+              if (!doc?.id) return;
+              driveStatus.textContent='Opening selected recording…';
+              try {
+                const headers={Authorization:'Bearer '+token.access_token};
+                if (doc.resourceKey) headers['X-Goog-Drive-Resource-Keys']=doc.id+'/'+doc.resourceKey;
+                const response=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(doc.id)+'?alt=media&supportsAllDrives=true',{headers});
+                if (!response.ok) throw new Error(String(response.status));
+                const blob=await response.blob();
+                openFile(sides[button.dataset.driveSide],new File([blob],doc.name||'Google Drive recording',{type:doc.mimeType||blob.type}));
+                driveStatus.textContent='Recording opened in the built-in player.';
+              } catch (error) { driveStatus.textContent='Drive import failed'+(/^\d+$/.test(error.message)?' (HTTP '+error.message+')':'')+'. Check access to the selected file or open a local copy.'; }
+            }).build().setVisible(true);
+        }
+      });
+      tokenClient.requestAccessToken();
+    } catch { driveStatus.textContent='Drive setup could not start. Check the credentials and authorized origin.'; }
+  };
+}
+</script>
+</body>
+</html>
