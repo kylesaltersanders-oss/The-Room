@@ -1,10 +1,14 @@
 import{OBJECTS,sub,dot,cross,unit,clamp,meshObject,rayTriangle}from'./core.mjs';
+import {installFixtures} from './fixtures.mjs';
 const ENTRANCE_LOCATIONS={ring:{label:'Ring camera'},door:{label:'En-suite entrance',anchor:[3.30,-1.055,1.10]},nightstand:{label:'Nightstand'}};
 function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}
 function matrix(eye,target,fov,aspect){const z=unit(sub(eye,target)),up=Math.abs(z[2])>.999?[0,1,0]:[0,0,1],x=unit(cross(up,z)),y=cross(z,x);const view=[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1];const f=1/Math.tan(fov*Math.PI/360),near=.025,far=100;return mul([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0],view)}
 export class RoomScene{
  constructor(canvas,pins,onObject,onLocation){this.canvas=canvas;this.pins=pins;this.onObject=onObject;this.onLocation=onLocation;this.eye=[-4,5.7,7.2];this.target=[2.5,-1.5,.45];this.fov=44;this.selected='iphone';this.stoolPosition=1;this.showCaddy=true;this.caddyPosition=1;this.ringPosition='fallen';this.active=null;this.counts={};this.nodes={};this.meshes=[];this.points=new Map();this.dragged=false}
- async init(){const r=await fetch('assets/scene.json.gz');if(!r.ok)throw Error('The room model could not be loaded.');const bytes=await r.arrayBuffer();const stream=new Blob([bytes]).stream();const decoded=new Uint8Array(bytes)[0]===31?stream.pipeThrough(new DecompressionStream('gzip')):stream;this.data=await new Response(decoded).json();this.meshes=this.data.meshes.filter(m=>m.category!=='figure').map(m=>({...m,objectId:meshObject(m.name)}));
+ async init(){const r=await fetch('assets/scene.json.gz');if(!r.ok)throw Error('The room model could not be loaded.');const bytes=await r.arrayBuffer();const stream=new Blob([bytes]).stream();const decoded=new Uint8Array(bytes)[0]===31?stream.pipeThrough(new DecompressionStream('gzip')):stream;this.data=await new Response(decoded).json();
+  this.fixturePhonePositions={};
+  installFixtures(this.data,this.fixturePhonePositions);
+  this.meshes=this.data.meshes.filter(m=>m.category!=='figure').map(m=>({...m,objectId:meshObject(m.name)}));
   try{this.gl=this.canvas.getContext('webgl',{antialias:true,preserveDrawingBuffer:true});if(!this.gl)throw Error('WebGL unavailable');this.setupGL();this.canvas.dataset.renderer='webgl'}catch(e){this.gl=null;this.setupSoftware();this.canvas.dataset.renderer='software'}
   for(const o of OBJECTS){const b=document.createElement('button');b.className='pin';b.dataset.location=o.id;b.setAttribute('aria-label',o.name);b.title=o.name;const label=document.createElement('span');label.className='pin-label';label.textContent=o.name;b.append(label);b.onclick=()=>{if(this.viewId==='room_entrance'&&this.onLocation)this.onLocation(o.id);else this.onObject(o.id)};this.pins.append(b);this.nodes[o.id]=b}
   this.bindInput();this.observer=new ResizeObserver(()=>this.render());this.observer.observe(this.canvas);if(this.gl||this.softContext)document.getElementById('sceneLoading').hidden=true;this.render();return this}
