@@ -27,12 +27,12 @@ export function installFixtures(data,phonePositions){
  phonePositions['4']={placement:{version:4,placement:'The Ledge',phone_centre_world_metres:ledgePhone,note:'Approximate photo-based placement'},meshes:[body,screen,support]};
  const [cx,cy]=caddy2Anchor(2);
  const caddyPhone=[cx+.04,cy,.7705];
- phonePositions['2']={placement:{version:2,placement:'Caddy 2',phone_centre_world_metres:caddyPhone,note:'Approximate photograph-based placement on top tray, caddy beside toilet'},meshes:[
+ phonePositions['2']={placement:{version:2,placement:'Caddy 2',phone_centre_world_metres:caddyPhone,note:'Approximate photograph-based placement on top tray, Caddy 2 moved into its existing photo-based phone position'},meshes:[
  box('iPhone caddy body',[cx+.033,cy-.035,.693],[cx+.047,cy+.035,.848],[.045,.047,.05,1]),
  box('iPhone caddy screen',[cx+.031,cy-.031,.697],[cx+.034,cy+.031,.844],[.025,.027,.03,1]),
  box('iPhone caddy white support',[cx+.047,cy-.027,.693],[cx+.10,cy+.027,.795],white)
  ]};
- // Two selectable caddy 2 locations; the default is beside the shower glass.
+ // Two selectable caddy 2 locations; the default is near the sink; the second is its existing moved phone placement.
  for(const pos of [1,2]){
  const [cx,cy]=caddy2Anchor(pos),x=cx-.15,y=cy-.0975,X=cx+.15,Y=cy+.0975;
  const add=(name,lo,hi,color)=>meshes.push(box('caddy2 '+name,lo,hi,color,{caddy2Position:pos}));
